@@ -1,0 +1,15 @@
+variant,model,configuration,ap_mean,ap_std,roc_auc_mean,roc_auc_std,parameters
+with_plan,dummy,baseline,0.5745158050924932,0.0053416849381414,0.5,0.0,{}
+with_plan,logistic_regression,baseline,0.8355169749707498,0.002512359903980403,0.741620499352648,0.0052561553854677924,"{""classifier__C"": 1.0}"
+with_plan,logistic_regression,tuned,0.8355169749707498,0.002512359903980403,0.741620499352648,0.0052561553854677924,"{""classifier__C"": 1.0}"
+with_plan,decision_tree,baseline,0.8054989381980938,0.005971450359448691,0.7373174306223184,0.0019388914601308443,"{""classifier__max_depth"": 6, ""classifier__min_samples_leaf"": 30}"
+with_plan,decision_tree,tuned,0.8237485582952022,0.001291444892498368,0.7343425321971565,0.0051837269182678225,"{""classifier__max_depth"": 10, ""classifier__min_samples_leaf"": 100}"
+with_plan,random_forest,baseline,0.8338969872232667,0.003663283016884525,0.7390138153135272,0.00586021602930307,"{""classifier__max_depth"": 6, ""classifier__min_samples_leaf"": 20}"
+with_plan,random_forest,tuned,0.8356420559273261,0.0026866938358221606,0.7417124069780849,0.0036726012426609176,"{""classifier__max_depth"": 12, ""classifier__min_samples_leaf"": 80}"
+without_plan,dummy,baseline,0.5745158050924932,0.0053416849381414,0.5,0.0,{}
+without_plan,logistic_regression,baseline,0.5792151450429276,0.00543631088380553,0.5030000460733911,0.011143033397689007,"{""classifier__C"": 1.0}"
+without_plan,logistic_regression,tuned,0.5793140344195054,0.005421369195416167,0.503191851468042,0.010983573644278958,"{""classifier__C"": 10.0}"
+without_plan,decision_tree,baseline,0.5738112051077741,0.004016132637259513,0.4966902899837019,0.009422881742080983,"{""classifier__max_depth"": 6, ""classifier__min_samples_leaf"": 30}"
+without_plan,decision_tree,tuned,0.5758583285504615,0.0035969379291822183,0.5036428063412648,0.005499845040087673,"{""classifier__max_depth"": 10, ""classifier__min_samples_leaf"": 100}"
+without_plan,random_forest,baseline,0.5777005855519635,0.007396994381491966,0.5028926809704182,0.005279700703941732,"{""classifier__max_depth"": 6, ""classifier__min_samples_leaf"": 20}"
+without_plan,random_forest,tuned,0.5790471412164271,0.008402795658661144,0.5030095752867174,0.004862792923858107,"{""classifier__max_depth"": 12, ""classifier__min_samples_leaf"": 80}"

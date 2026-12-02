@@ -1,0 +1,54 @@
+column_name,inferred_type,missing_count,missing_pct,source_description
+Type,object,0,0.0000,Type of transaction made
+Days for shipping (real),int64,0,0.0000,Actual shipping days of the purchased product
+Days for shipment (scheduled),int64,0,0.0000,Days of scheduled delivery of the purchased product
+Benefit per order,float64,0,0.0000,Earnings per order placed
+Sales per customer,float64,0,0.0000,Total sales per customer made per customer
+Delivery Status,object,0,0.0000,"Delivery status of orders: Advance shipping , Late delivery , Shipping canceled , Shipping on time"
+Late_delivery_risk,int64,0,0.0000,"Categorical variable that indicates if sending is late (1), it is not late (0)."
+Category Id,int64,0,0.0000,Product category code
+Category Name,object,0,0.0000,Description of the product category
+Customer City,object,0,0.0000,City where the customer made the purchase
+Customer Country,object,0,0.0000,Country where the customer made the purchase
+Customer Email,object,0,0.0000,Customer's email
+Customer Fname,object,0,0.0000,Customer name
+Customer Id,int64,0,0.0000,Customer ID
+Customer Lname,object,0,0.0000,Customer lastname
+Customer Password,object,0,0.0000,Masked customer key
+Customer Segment,object,0,0.0000,"Types of Customers: Consumer , Corporate , Home Office"
+Customer State,object,0,0.0000,State to which the store where the purchase is registered belongs
+Customer Street,object,0,0.0000,Street to which the store where the purchase is registered belongs
+Customer Zipcode,float64,0,0.0000,Customer Zipcode
+Department Id,int64,0,0.0000,Department code of store
+Department Name,object,0,0.0000,Department name of store
+Latitude,float64,0,0.0000,Latitude corresponding to location of store
+Longitude,float64,0,0.0000,Longitude corresponding to location of store
+Market,object,0,0.0000,"Market to where the order is delivered : Africa , Europe , LATAM , Pacific Asia , USCA"
+Order City,object,0,0.0000,Destination city of the order
+Order Country,object,0,0.0000,Destination country of the order
+Order Customer Id,int64,0,0.0000,Customer order code
+order date (DateOrders),object,0,0.0000,Date on which the order is made
+Order Id,int64,0,0.0000,Order code
+Order Item Cardprod Id,int64,0,0.0000,Product code generated through the RFID reader
+Order Item Discount,float64,0,0.0000,Order item discount value
+Order Item Discount Rate,float64,0,0.0000,Order item discount percentage
+Order Item Id,int64,0,0.0000,Order item code
+Order Item Product Price,float64,0,0.0000,Price of products without discount
+Order Item Profit Ratio,float64,0,0.0000,Order Item Profit Ratio
+Order Item Quantity,int64,0,0.0000,Number of products per order
+Sales,float64,0,0.0000,Value in sales
+Order Item Total,float64,0,0.0000,Total amount per order
+Order Profit Per Order,float64,0,0.0000,Order Profit Per Order
+Order Region,object,0,0.0000,"Region of the world where the order is delivered :  Southeast Asia ,South Asia ,Oceania ,Eastern Asia, West Asia , West of USA , US Center , West Africa, Central Africa ,North Africa ,Western Europe ,Northern , Caribbean , South America ,East Africa ,Southern Europe , East of USA ,Canada ,Southern Africa , Central Asia ,  Europe , Central America, Eastern Europe , South of  USA"
+Order State,object,0,0.0000,State of the region where the order is delivered
+Order Status,object,0,0.0000,"Order Status : COMPLETE , PENDING , CLOSED , PENDING_PAYMENT ,CANCELED , PROCESSING ,SUSPECTED_FRAUD ,ON_HOLD ,PAYMENT_REVIEW"
+Order Zipcode,float64,93405,78.9928,
+Product Card Id,int64,0,0.0000,Product code
+Product Category Id,int64,0,0.0000,Product category code
+Product Description,float64,118245,100.0000,Product Description
+Product Image,object,0,0.0000,Link of visit and purchase of the product
+Product Name,object,0,0.0000,Product Name
+Product Price,float64,0,0.0000,Product Price
+Product Status,int64,0,0.0000,"Status of the product stock :If it is 1 not available , 0 the product is available"
+shipping date (DateOrders),object,0,0.0000,Exact date and time of shipment
+Shipping Mode,object,0,0.0000,"The following shipping modes are presented : Standard Class , First Class , Second Class , Same Day"

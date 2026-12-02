@@ -1,0 +1,384 @@
+<!doctype html><html lang="pl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Raport zaliczeniowy — DataCo</title><style>
+:root {color-scheme:light; --ink:#153248; --green:#166a60; --paper:#f0f6f6; --rule:#cadde1;}
+* { box-sizing:border-box; }
+body {margin:0; color:var(--ink); background:var(--paper); font:1rem/1.65 'Segoe UI', Arial, sans-serif;}
+main {max-width:1060px; margin:3rem auto; background:#fff; padding:3rem clamp(1.25rem,5vw,4rem);}
+h1 {font-size:clamp(2rem,4vw,3rem); line-height:1.13; letter-spacing:-.03em; text-wrap:balance; margin:.2em 0 .65em;}
+h2 {font-size:1.65rem; line-height:1.2; margin-top:1.8em; padding-bottom:.3em; border-bottom:2px solid var(--rule);}
+h3 {font-size:1.2rem; margin-top:1.6em;}
+header {margin-bottom:2rem; border-top:.35rem solid var(--green); padding-top:1rem;}
+header a {font-size:.92em;}
+a {color:var(--green); text-underline-offset:.18em; overflow-wrap:anywhere;}
+table {width:100%; border-collapse:collapse; margin:1.2em 0; font-size:.92rem; font-variant-numeric:tabular-nums;}
+th, td {padding:.6em .6em; text-align:left; border-bottom:1px solid var(--rule);}
+th {color:white; background:var(--ink);}
+td[style*="right"], th[style*="right"] {white-space:nowrap;}
+tbody tr:nth-child(even) {background:#f0f6f7;}
+img {max-width:100%; height:auto;}
+code {font-size:.89em; background:#e9f1f3; padding:.15em .22em; overflow-wrap:anywhere;}
+.table-scroll {overflow-x:auto;}
+@media (max-width:780px) {main {margin:0;}}
+@media print {body, main {background:white;} main {margin:0; padding:0;} h2, h3 {break-after:avoid;} tr {break-inside:avoid;}}
+</style></head><body><main><header><a href="project_report.md">Wersja Markdown</a></header><h1>Predykcja opóźnień dostaw z wykorzystaniem metod uczenia maszynowego w zarządzaniu łańcuchem dostaw</h1>
+<p><strong>Zakres empiryczny</strong> — predykcja opóźnionej wysyłki na podstawie danych DataCo<br />
+<strong>Tytuł angielski</strong> — Delivery Delay Prediction – Machine Learning for Supply Chain &amp; ERP Analytics<br />
+<strong>Przedmiot</strong> — Podstawy sztucznej inteligencji, Uniwersytet Ekonomiczny w Poznaniu</p>
+<h2>Autorzy projektu</h2>
+<p><strong>Andrii Kuzmychenko · projekt indywidualny</strong> — określenie tematu, źródła danych, wymagań i zakresu analizy oraz decyzje o przejściu między etapami projektu. W przygotowaniu notebooków, uruchomieniu eksperymentów, weryfikacji wyników i redakcji raportu wykorzystano pomoc Codex.</p>
+<h2>Opis problemu</h2>
+<p>Pracownik logistyki może zweryfikować tylko część zamówień przed rozpoczęciem realizacji. Spóźniona reakcja zmniejsza czas na sprawdzenie dostępności towaru, zmianę planu wysyłki lub uzgodnienie terminu z klientem. Zbyt duża liczba alertów zwiększa nakład pracy. Celem jest uporządkowanie zamówień według ryzyka przekroczenia planowanego czasu wysyłki i wskazanie tych, które warto sprawdzić w pierwszej kolejności.</p>
+<p>Projekt traktuje to zadanie jako <strong>nadzorowaną klasyfikację binarną</strong>. Jednostką predykcji jest zamówienie. Przy potwierdzeniu można wykorzystać informacje o pozycjach, ilości, kierunku i pierwotnym planie wysyłki, o ile stan tych informacji da się odtworzyć z chwili predykcji. W DataCo czas złożenia zamówienia stanowi przybliżenie chwili potwierdzenia. Wynikiem jest ocena ryzyka i decyzja o alercie przy ustalonym progu.</p>
+<p><strong>Pytanie badawcze.</strong> Czy na podstawie informacji dostępnych przed rozpoczęciem realizacji zamówienia można wskazać ryzyko wysyłki po planowanym terminie z jakością użyteczną przy ograniczonej przepustowości zespołu?</p>
+<p>Pytania szczegółowe:</p>
+<ol>
+<li>Które cechy zamówienia w największym stopniu wspierają ranking ryzyka?</li>
+<li>Który klasyfikator najlepiej porządkuje zamówienia, a który wykrywa najwięcej opóźnień przy zadanym limicie alertów?</li>
+<li>Czy drzewo lub las losowy dają praktyczną przewagę względem regresji logistycznej?</li>
+<li>Jak włączyć taki wynik do ręcznej weryfikacji zamówień w procesie ERP?</li>
+</ol>
+<h2>Eksploracyjna analiza danych (EDA)</h2>
+<h3>Źródło i znaczenie etykiety</h3>
+<p>Wykorzystano <strong>DataCo SMART Supply Chain for Big Data Analysis</strong>, wersję 5, opublikowaną przez Fabiana Constante, Fernanda Silvę i Antónia Pereirę w 2019 r. Dane źródłowe obejmują <strong>180 519 pozycji, 53 kolumny oraz 65 752 unikalne zamówienia</strong> złożone od 1 stycznia 2015 r. do 31 stycznia 2018 r. Słownik zmiennych pochodzi z tego samego wydania. Licencja zbioru to CC BY 4.0. Oryginalny plik zawiera pola osobowe, dlatego surowe CSV pozostają lokalnie. Wyniki udostępnia się w postaci zbiorczej. <a href="https://data.mendeley.com/datasets/8gx2fvg2k6/5">DataCo v5, DOI 10.17632/8gx2fvg2k6.5</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></p>
+<p>W kwalifikowanych zamówieniach <code>Late_delivery_risk = 1</code>, gdy rzeczywista liczba dni do wysyłki przekracza planowaną liczbę dni. Wartość <code>0</code> obejmuje wysyłkę w planie lub przed planem. Zbiór zawiera znacznik czasu wysyłki. Data doręczenia do odbiorcy jest niedostępna. W oryginalnym pliku anulowania również mogą mieć etykietę <code>0</code>. Anulowanie rozpoznawano po <code>Delivery Status = Shipping canceled</code> lub <code>Order Status = CANCELED</code>. Wykluczenie tych zamówień ustala populację, dla której można ocenić terminowość wysyłki.</p>
+<h3>Najważniejsze obserwacje z okresu uczącego</h3>
+<ul>
+<li><strong>Jakość i jednostka obserwacji.</strong> W 118 245 pozycjach sprzed pierwszej granicy czasowej było 39 451 zamówień. Liczba pełnych duplikatów i powtórzonych identyfikatorów pozycji wyniosła zero. Pola nagłówka i etykieta były spójne między pozycjami zamówienia. Brakowało wszystkich opisów produktów i 78,99% kodów pocztowych zamówień. Pole stanu produktu miało jedną obserwowaną wartość. Te pola wyłączono z modelu. <a href="../results/tables/column_profile.csv">Profil 53 kolumn</a> · <a href="../results/tables/data_quality.csv">Kontrola jakości</a></li>
+<li><strong>Rozkład klasy i wielkość koszyka.</strong> W 37 531 kwalifikowanych zamówieniach stwierdzono 21 505 opóźnień (57,30%). Obie klasy miały średnio około trzech pozycji i 6,6 sztuki na zamówienie. Średni plan wysyłki wynosił około 2,48 dnia w klasie opóźnionej i 3,54 dnia w klasie 0. Ta różnica uzasadniła sprawdzenie wpływu planu w osobnym wariancie. <a href="../results/tables/target_distribution.csv">Rozkład etykiety</a> · <a href="../results/tables/basket_by_target.csv">Koszyk według klasy</a></li>
+<li><strong>Tryb i plan wysyłki.</strong> Plany wynosiły 0 dni dla Same Day, 1 dzień dla First Class, 2 dni dla Second Class i 4 dni dla Standard Class. Udział opóźnień wyniósł odpowiednio 46,20%, 100%, 79,97% i 39,95%. W First Class opóźniono wszystkie 5 742 zamówienia w okresie uczącym. Plan współdefiniuje etykietę. Różnice tych odsetków mogą wiązać się z długością planu, charakterystyką zamówień i sposobem zapisu danych. <a href="../results/tables/shipping_mode_delay.csv">Zestawienie trybów</a></li>
+<li><strong>Geografia, asortyment i czas.</strong> W czterech największych rynkach opóźnienia stanowiły około 57–58% zamówień, a w Afryce 54,92% z 2 156 zamówień. Najliczniejsze kategorie produktów były blisko odsetka ogólnego. W pełnych miesiącach okresu uczącego odsetek mieścił się między 55,48% a 59,86%. Porównania opisują współwystępowanie cech i wyników. Zamówienie może obejmować kilka kategorii, dlatego mianowniki kategorii się nakładają. <a href="../results/tables/market_delay.csv">Rynki</a> · <a href="../results/tables/region_delay.csv">Regiony</a> · <a href="../results/tables/category_delay.csv">Kategorie</a> · <a href="../results/tables/monthly_delay.csv">Miesiące</a></li>
+</ul>
+<p><img src="../results/figures/planned_days_and_delay.png" alt="Liczba zamówień i udział opóźnień według planowanego czasu wysyłki w okresie uczącym" /></p>
+<p><strong>Wykres 1.</strong> Plan czterodniowy ma najniższy odsetek opóźnień i największą ich liczbę — 8 953. Ta grupa ma znaczenie dla planowania pracy zespołu ze względu na wolumen zamówień.</p>
+<h3>Przygotowanie danych i kontrola wycieku</h3>
+<p>Granicę testu wyznaczono według czasu złożenia zamówienia przed właściwą EDA. Wszystkie pozycje jednego <code>Order Id</code> pozostały w tym samym okresie. W każdym zamówieniu sprawdzono zgodność pól nagłówkowych, zsumowano ilości i zapisano liczbę pozycji oraz zbiór kategorii. Dla wcześniejszych okresów wymagano, aby zdarzenie ustalające etykietę było znane przed następną granicą. W ocenie końcowej uwzględniono obserwowalne wysyłki zamówień testowych, również wysłane po ostatniej dacie złożenia zamówienia w pliku (do 6 lutego 2018 r.).</p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+  <th>Okres</th>
+  <th>Początek włącznie</th>
+  <th style="text-align:right">Przed kwalifikacją</th>
+  <th style="text-align:right">Anulowania</th>
+  <th style="text-align:right">Wynik znany za późno</th>
+  <th style="text-align:right">Zakwalifikowane</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>Trening</td>
+  <td>01.01.2015, 00:00</td>
+  <td style="text-align:right">39 451</td>
+  <td style="text-align:right">1 715</td>
+  <td style="text-align:right">205</td>
+  <td style="text-align:right">37 531</td>
+</tr>
+<tr>
+  <td>Walidacja progu</td>
+  <td>21.11.2016, 10:14</td>
+  <td style="text-align:right">13 150</td>
+  <td style="text-align:right">572</td>
+  <td style="text-align:right">176</td>
+  <td style="text-align:right">12 402</td>
+</tr>
+<tr>
+  <td>Test końcowy</td>
+  <td>09.07.2017, 23:14</td>
+  <td style="text-align:right">13 151</td>
+  <td style="text-align:right">568</td>
+  <td style="text-align:right">—</td>
+  <td style="text-align:right">12 583</td>
+</tr>
+</tbody>
+</table></div>
+<p>W każdym okresie zamówienia bez obserwowalnej wysyłki liczono osobno. Poza przypadkami anulowanymi liczba takich zamówień wyniosła zero. W treningu i walidacji kolumna „wynik znany za późno” odnosi się do granicy kolejnego okresu. Test miał charakter retrospektywny. <a href="../results/tables/split_summary.csv">Granice okresów</a> · <a href="../results/tables/preparation_summary.csv">Kwalifikacja danych rozwojowych</a> · <a href="../results/tables/test_cohort.csv">Kwalifikacja testu</a></p>
+<p>Wspólne cechy to liczba pozycji, łączna ilość, liczba i zestaw kategorii, rynek, region, miesiąc i dzień tygodnia. Wariant <strong>z planem</strong> dodaje <code>planned_shipping_days</code>. Wariant <strong>bez planu</strong> pomija to pole, a tryb wysyłki pominięto w obu wariantach ze względu na zgodność z planem w okresie uczącym. Rzeczywista data i czas wysyłki, statusy i etykieta służą wyłącznie audytowi, kwalifikacji, podziałowi lub ocenie. Identyfikator zamówienia służy do grupowania i sprawdzenia rozłączności. Dane osobowe, szczegółowe adresy i pola finansowe bez udokumentowanej dostępności przy potwierdzaniu wyłączono z listy cech. <a href="../results/tables/feature_decisions.csv">Tabela decyzji dla 53 pól</a> · <a href="../notebooks/02_data_preparation.ipynb">Notebook przygotowania</a></p>
+<h2>Ocena wyników</h2>
+<p>Macierz pomyłek podaje cztery liczebności. <strong>TP</strong> oznacza wykryte opóźnienie, <strong>TN</strong> poprawnie pominiętą wysyłkę bez opóźnienia, <strong>FP</strong> zbędny alert, a <strong>FN</strong> przeoczone opóźnienie. Wiersze odpowiadają klasie rzeczywistej, a kolumny przewidywanej. FN może skrócić czas na interwencję. FP zajmuje czas pracownika, który mógłby sprawdzić inne zamówienie.</p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+  <th>Miara</th>
+  <th>Definicja</th>
+  <th>Znaczenie w projekcie</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>Accuracy</td>
+  <td><code>(TP + TN) / (TP + TN + FP + FN)</code></td>
+  <td>Udział poprawnych decyzji. Wynika także z rozkładu obu klas.</td>
+</tr>
+<tr>
+  <td>Precision</td>
+  <td><code>TP / (TP + FP)</code></td>
+  <td>Udział prawdziwych opóźnień wśród alertów, istotny dla obciążenia pracownika.</td>
+</tr>
+<tr>
+  <td>Recall (pełność)</td>
+  <td><code>TP / (TP + FN)</code></td>
+  <td>Udział wszystkich opóźnień, które trafiły do kolejki.</td>
+</tr>
+<tr>
+  <td>F1</td>
+  <td><code>2 × TP / (2 × TP + FP + FN)</code></td>
+  <td>Średnia harmoniczna Precision i Recall. Pokazuje ich kompromis przy danym progu.</td>
+</tr>
+<tr>
+  <td>ROC-AUC</td>
+  <td>Pole pod krzywą zależności <code>Recall</code> od <code>FP / (FP + TN)</code></td>
+  <td>Ocena zdolności rozróżniania klas na podstawie rankingu ryzyka. Stały wynik daje 0,5.</td>
+</tr>
+<tr>
+  <td>Krzywa PR i Average Precision (AP)</td>
+  <td>Krzywa łączy Precision z Recall dla kolejnych progów. <code>AP = Σₙ (Rₙ − Rₙ₋₁) × Pₙ</code>, gdzie R oznacza Recall, a P oznacza Precision.</td>
+  <td>Pokazuje jakość uszeregowania kolejki. AP klasyfikatora o stałym wyniku równa się udziałowi klasy pozytywnej w danej próbie.</td>
+</tr>
+<tr>
+  <td>Udział alertów</td>
+  <td><code>(TP + FP) / (TP + TN + FP + FN)</code></td>
+  <td>Określa, jaką część zamówień pracownicy musieliby zweryfikować.</td>
+</tr>
+</tbody>
+</table></div>
+<p>W praktyce szczególnie ważna jest <strong>pełność przy kontrolowanym udziale alertów</strong>. Przyjęto dydaktyczny limit do 30 zamówień na 100 w walidacji progu. AP wykorzystano do strojenia konfiguracji, ponieważ mierzy ranking przed wyborem reguły alertowania. Dla konfiguracji z zerową liczbą alertów precyzja jest matematycznie niezdefiniowana. W tabeli przyjęto konwencję <code>zero_division=0</code>. <a href="https://scikit-learn.org/stable/modules/model_evaluation.html#classification-metrics">Definicje miar w scikit-learn</a> · <a href="https://scikit-learn.org/stable/modules/generated/sklearn.metrics.average_precision_score.html">Average Precision</a></p>
+<h2>Opis zastosowanych metod</h2>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+  <th>Metoda</th>
+  <th>Zasada, założenia i rola</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>DummyClassifier</td>
+  <td>Przypisuje każdemu zamówieniu jednakowy wynik, równy częstości klasy pozytywnej w treningu. Stanowi punkt odniesienia do oceny rankingu.</td>
+</tr>
+<tr>
+  <td>Regresja logistyczna</td>
+  <td>Modeluje logarytm szans klasy pozytywnej jako funkcję addytywną zakodowanych cech. Parametr <code>C</code> kontroluje siłę regularyzacji. Metoda daje czytelny punkt odniesienia, a złożone interakcje wymagają dodatkowych cech.</td>
+</tr>
+<tr>
+  <td>Drzewo decyzyjne</td>
+  <td>Dzieli obserwacje według cech, aby uzyskać w węzłach bardziej jednorodne klasy. Wychwytuje zależności nieliniowe i umożliwia prześledzenie reguł. Maksymalna głębokość i minimalna liczba przykładów w liściu ograniczają przeuczenie.</td>
+</tr>
+<tr>
+  <td>Las losowy</td>
+  <td>Uśrednia wyniki drzew dopasowanych do prób losowych i korzystających z losowych podzbiorów cech przy podziałach. Ogranicza wrażliwość na pojedyncze drzewo, kosztem większych obliczeń i trudniejszej interpretacji.</td>
+</tr>
+</tbody>
+</table></div>
+<p>Modele uczące się połączono z <code>Pipeline</code> i <code>ColumnTransformer</code>. Braki liczb uzupełniano medianą, a braki kategorii najczęstszą wartością. Kategorie kodowano one-hot, a kategorie koszyka jako wskaźniki wystąpienia. Skalowanie liczb zastosowano w regresji. Planowane dni zakodowano kategorycznie ze względu na niemonotoniczne zależności w EDA. Wszystkie zależne od danych transformacje dopasowano w bieżącym oknie uczącym. <a href="../notebooks/03_model_training.ipynb">Notebook treningowy</a> · <a href="https://scikit-learn.org/stable/supervised_learning.html">Metody nadzorowane w scikit-learn</a> · <a href="https://scikit-learn.org/stable/common_pitfalls.html">Zapobieganie wyciekowi danych</a></p>
+<h2>Eksperymenty</h2>
+<ol>
+<li><strong>Punkt odniesienia.</strong> DummyClassifier ze strategią <code>prior</code> pokazuje wynik stałego rankingu.</li>
+<li><strong>Porównanie konfiguracji startowych.</strong> Regresję, drzewo i las porównano w obu wariantach w tych samych pięciu chronologicznych podziałach. Każdy blok walidacyjny obejmował trzy miesiące. Okresy uczące rosły od 12 528 do 32 475 zamówień. Z każdego treningu odfiltrowano etykiety jeszcze nieznane na początku jego bloku walidacyjnego.</li>
+<li><strong>Strojenie.</strong> <code>GridSearchCV</code> obejmował 28 konfiguracji w obu wariantach, łącznie z punktami odniesienia. Sprawdzono wartości <code>C</code> równe 0,1, 1 i 10. Dla drzew sprawdzono głębokość 3, 6 i 10 oraz minimum 30 lub 100 obserwacji w liściu. Dla lasu sprawdzono głębokość 6 lub 12 oraz minimum 20 lub 80 obserwacji w liściu przy 60 drzewach. Konfiguracje wybrano według średniej AP. Drzewo z planem poprawiło AP z 0,8055 do 0,8237. Las z planem poprawił AP z 0,8339 do 0,8356, a dla regresji z planem pozostało <code>C = 1</code>.</li>
+<li><strong>Dobór progu.</strong> Dla 12 402 późniejszych zamówień sprawdzono kompromis między Precision, Recall, F1 i liczbą alertów. Maksymalizowano Recall w ramach 3 720 alertów. Równe oceny ryzyka traktowano jako grupy, a remisy pełności rozstrzygano precyzją i wyższym progiem. Dla drzewa z planem zmiana progu z 0,5 na 0,7615 zmniejszyła liczbę alertów z 4 758 do 3 714, przy 89,96% precyzji i 47,44% pełności. Drzewo wykryło o jedno opóźnienie więcej od regresji logistycznej z planem przy tym samym limicie i zostało głównym kandydatem.</li>
+<li><strong>Ocena końcowa.</strong> Zapisane potoki i progi zastosowano do 12 583 kwalifikowanych zamówień testowych, z czego 7 228 miało opóźnioną wysyłkę. Konfiguracje, cechy i progi zamrożono przed odczytem testu. Użyto tych samych zamówień w obu wariantach. Ważność cech kandydata zbadano przez dziesięć permutacji każdej cechy na wcześniejszej walidacji, mierząc średni spadek AP.</li>
+</ol>
+<p><a href="../results/tables/chronological_cv_folds.csv">Podziały chronologiczne</a> · <a href="../results/tables/tuning_grid_results.csv">Siatka strojenia</a> · <a href="../results/tables/threshold_validation_metrics.csv">Wyniki walidacji progu</a> · <a href="../results/tables/test_evaluation_protocol.json">Protokół oceny końcowej</a> · <a href="https://scikit-learn.org/stable/modules/classification_threshold.html">Dobór progu w scikit-learn</a></p>
+<h2>Analiza uzyskanych wyników</h2>
+<h3>Walidacja krzyżowa</h3>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+  <th>Model</th>
+  <th style="text-align:right">Średnia AP z planem</th>
+  <th style="text-align:right">Średnia AP bez planu</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>DummyClassifier</td>
+  <td style="text-align:right">0,5745</td>
+  <td style="text-align:right">0,5745</td>
+</tr>
+<tr>
+  <td>Regresja logistyczna</td>
+  <td style="text-align:right">0,8355</td>
+  <td style="text-align:right">0,5793</td>
+</tr>
+<tr>
+  <td>Drzewo decyzyjne</td>
+  <td style="text-align:right">0,8237</td>
+  <td style="text-align:right">0,5759</td>
+</tr>
+<tr>
+  <td>Las losowy</td>
+  <td style="text-align:right">0,8356</td>
+  <td style="text-align:right">0,5790</td>
+</tr>
+</tbody>
+</table></div>
+<p>Ranking z planem wyraźnie poprawił się względem stałego wyniku. Las i regresja uzyskały z planem niemal taką samą średnią AP. Bez planu wszystkie wyniki były blisko punktu odniesienia. <a href="../results/tables/model_cv_comparison.csv">Wyniki konfiguracji startowych i dostrojonych</a></p>
+<h3>Odłożony test przy zamrożonych progach</h3>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+  <th>Wariant</th>
+  <th>Model</th>
+  <th style="text-align:right">Próg</th>
+  <th style="text-align:right">Accuracy</th>
+  <th style="text-align:right">Precision</th>
+  <th style="text-align:right">Recall</th>
+  <th style="text-align:right">F1</th>
+  <th style="text-align:right">ROC-AUC</th>
+  <th style="text-align:right">AP</th>
+  <th style="text-align:right">Alerty</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>Z planem</td>
+  <td>DummyClassifier</td>
+  <td style="text-align:right">&gt; 1</td>
+  <td style="text-align:right">0,4256</td>
+  <td style="text-align:right">0,0000</td>
+  <td style="text-align:right">0,0000</td>
+  <td style="text-align:right">0,0000</td>
+  <td style="text-align:right">0,5000</td>
+  <td style="text-align:right">0,5744</td>
+  <td style="text-align:right">0,00%</td>
+</tr>
+<tr>
+  <td>Z planem</td>
+  <td>Regresja logistyczna</td>
+  <td style="text-align:right">0,7879</td>
+  <td style="text-align:right">0,6518</td>
+  <td style="text-align:right">0,9075</td>
+  <td style="text-align:right">0,4386</td>
+  <td style="text-align:right">0,5914</td>
+  <td style="text-align:right">0,7471</td>
+  <td style="text-align:right">0,8371</td>
+  <td style="text-align:right">27,76%</td>
+</tr>
+<tr>
+  <td>Z planem</td>
+  <td>Drzewo decyzyjne</td>
+  <td style="text-align:right">0,7615</td>
+  <td style="text-align:right">0,6817</td>
+  <td style="text-align:right">0,8968</td>
+  <td style="text-align:right">0,5039</td>
+  <td style="text-align:right">0,6452</td>
+  <td style="text-align:right">0,7407</td>
+  <td style="text-align:right">0,8221</td>
+  <td style="text-align:right">32,27%</td>
+</tr>
+<tr>
+  <td>Z planem</td>
+  <td>Las losowy</td>
+  <td style="text-align:right">0,7508</td>
+  <td style="text-align:right">0,6835</td>
+  <td style="text-align:right">0,8968</td>
+  <td style="text-align:right">0,5073</td>
+  <td style="text-align:right">0,6481</td>
+  <td style="text-align:right">0,7482</td>
+  <td style="text-align:right">0,8380</td>
+  <td style="text-align:right">32,50%</td>
+</tr>
+<tr>
+  <td>Bez planu</td>
+  <td>DummyClassifier</td>
+  <td style="text-align:right">&gt; 1</td>
+  <td style="text-align:right">0,4256</td>
+  <td style="text-align:right">0,0000</td>
+  <td style="text-align:right">0,0000</td>
+  <td style="text-align:right">0,0000</td>
+  <td style="text-align:right">0,5000</td>
+  <td style="text-align:right">0,5744</td>
+  <td style="text-align:right">0,00%</td>
+</tr>
+<tr>
+  <td>Bez planu</td>
+  <td>Regresja logistyczna</td>
+  <td style="text-align:right">0,5793</td>
+  <td style="text-align:right">0,4926</td>
+  <td style="text-align:right">0,5797</td>
+  <td style="text-align:right">0,4243</td>
+  <td style="text-align:right">0,4900</td>
+  <td style="text-align:right">0,5043</td>
+  <td style="text-align:right">0,5765</td>
+  <td style="text-align:right">42,05%</td>
+</tr>
+<tr>
+  <td>Bez planu</td>
+  <td>Drzewo decyzyjne</td>
+  <td style="text-align:right">0,5892</td>
+  <td style="text-align:right">0,5188</td>
+  <td style="text-align:right">0,5748</td>
+  <td style="text-align:right">0,6238</td>
+  <td style="text-align:right">0,5983</td>
+  <td style="text-align:right">0,5004</td>
+  <td style="text-align:right">0,5733</td>
+  <td style="text-align:right">62,35%</td>
+</tr>
+<tr>
+  <td>Bez planu</td>
+  <td>Las losowy</td>
+  <td style="text-align:right">0,5777</td>
+  <td style="text-align:right">0,5005</td>
+  <td style="text-align:right">0,5741</td>
+  <td style="text-align:right">0,5051</td>
+  <td style="text-align:right">0,5374</td>
+  <td style="text-align:right">0,5013</td>
+  <td style="text-align:right">0,5769</td>
+  <td style="text-align:right">50,54%</td>
+</tr>
+</tbody>
+</table></div>
+<p>W tabeli zaokrąglono wyniki i progi. Obliczenia wykonano z pełną precyzją zapisanych wartości. Próg powyżej 1 przy stałym wyniku Dummy oznacza brak alertów. <a href="../results/model_metrics.csv">Metryki i liczebności wszystkich macierzy</a> · <a href="../results/figures/test_ranking_curves.png">Krzywe ROC i PR</a> · <a href="../results/figures/test_confusion_matrices.png">Macierze pomyłek</a></p>
+<p><strong>Ranking a decyzja.</strong> Las z planem miał najwyższą testową AP (0,8380), bliską wyniku regresji z planem (0,8371). Las wykrył 25 opóźnień więcej niż wybrane drzewo przy 28 dodatkowych alertach. Oba przekroczyły orientacyjny limit 30%. Regresja z planem zmieściła się w limicie przy zapisanym progu, wykrywając 3 170 opóźnień z precyzją 90,75%. To o 472 mniej wykryć niż drzewo. Porównanie opisuje historyczny kompromis. Głównym kandydatem pozostaje model ustalony na walidacji.</p>
+<p><strong>Macierz pomyłek drzewa z planem</strong></p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+  <th>Klasa rzeczywista</th>
+  <th style="text-align:right">Bez alertu</th>
+  <th style="text-align:right">Alert</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>Wysyłka bez opóźnienia</td>
+  <td style="text-align:right">4 936 (TN)</td>
+  <td style="text-align:right">419 (FP)</td>
+</tr>
+<tr>
+  <td>Opóźniona wysyłka</td>
+  <td style="text-align:right">3 586 (FN)</td>
+  <td style="text-align:right">3 642 (TP)</td>
+</tr>
+</tbody>
+</table></div>
+<p>Drzewo wygenerowało 4 061 alertów. Zamówienia z planem 4 dni odpowiadały za 2 971 przeoczeń, około 83% wszystkich FN. Drzewo przy zapisanym progu nie oznaczyło żadnego zamówienia z planem 4 ani 0 dni. Wszystkie FP pochodziły z grupy z planem 2 dni, gdzie 419 z 488 wysyłek bez opóźnienia otrzymało alert (85,86%). Wysoka precyzja ogółem współistniała z nierównym pokryciem poszczególnych planów. <a href="../results/tables/test_error_segments.csv">Analiza błędów według planu, regionu, rynku, okresu i kategorii</a></p>
+<p><strong>Znaczenie planu.</strong> Na wcześniejszej walidacji przetasowanie planowanych dni obniżyło AP drzewa średnio o 0,2549, a przetasowanie kategorii koszyka o 0,0020. Na teście warianty bez planu miały ROC-AUC bliską 0,50. Pełność 62,38% drzewa bez planu odpowiadała alertom dla 62,35% zamówień. Wyższy Recall odzwierciedla tu dużą liczbę alarmów. Wyniki wskazują, że plan napędza większość jakości rankingu w badanych konfiguracjach. Permutacja opisuje zależność konkretnego modelu od cechy. <a href="../results/tables/validation_permutation_importance.csv">Ważność cech na walidacji</a> · <a href="https://scikit-learn.org/stable/modules/permutation_importance.html">Dokumentacja permutation importance</a></p>
+<h2>Rekomendacja</h2>
+<p><strong>Wyniki uzasadniają pilotaż wspomagający ręczną weryfikację, pod warunkiem potwierdzenia dostępności pierwotnego planu wysyłki.</strong> Drzewo jest kandydatem wybranym zgodnie z protokołem projektu. Na odłożonym teście wykryło 50,39% opóźnień przy 89,68% precyzji. Przekroczyło założoną przepustowość o 2,27 punktu procentowego. Do pilotażu należy porównać obciążenie i liczbę wykryć na nowszych danych oraz utrzymać nadzór pracownika. Regresja z planem jest wartościowym punktem odniesienia przy ograniczonej kolejce. Las uzyskał podobną jakość rankingu przy większej złożoności. Wyniki bez planu dają słabe podstawy do priorytetyzacji.</p>
+<h3>Scenariusz wykorzystania w ERP</h3>
+<p>W procesie <strong>Order-to-Cash</strong> sprzedaż rejestruje zamówienie w <strong>SAP SD</strong>. Przy potwierdzeniu dostępne informacje o pozycjach, ilości, kierunku i planie stanowią wejście do oceny ryzyka. Uzgodniony tryb transportu może dostarczyć informacji do wyznaczenia planu. Zamówienie z wysokim wynikiem trafia do kolejki <strong>Order Fulfillment</strong>. Zespół logistyki może skonsultować z zespołem <strong>SAP MM</strong> dostępność materiału i terminy uzupełnień, a z <strong>Outbound Logistics</strong> gotowość do wysyłki i możliwości transportowe. Pracownik decyduje o priorytecie lub kontakcie ze sprzedażą w sprawie terminu. Obszar <strong>Supply Chain Management</strong> może monitorować terminowość wysyłek, wolumen kolejki i skuteczność jej obsługi. Projekt przedstawia ten proces koncepcyjnie na podstawie DataCo i publicznej dokumentacji SAP. <a href="https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/7b24a64d9d0941bda1afa753263d9e39/5c43b953495bb44ce10000000a174cb4.html?locale=en-US">Kontrola dostępności w SAP SD</a> · <a href="https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/c7894a248ca14f74aca67f97528e5ad7/c81fbf53f106b44ce10000000a174cb4.html">Tworzenie dostawy wychodzącej w SAP S/4HANA</a></p>
+<h3>Ograniczenia</h3>
+<ul>
+<li><strong>Moment dostępności cech.</strong> DataCo jest eksportem historycznym. Brak zapisu zmian planu i odrębnego znacznika potwierdzenia zamówienia. Plan współtworzy etykietę, więc późniejsza aktualizacja planu użyta jako wejście w chwili potwierdzenia oznaczałaby wyciek danych. Porównanie bez planu pokazuje siłę tego ograniczenia.</li>
+<li><strong>Zakres etykiety i populacji.</strong> Wynik dotyczy wysyłki w relacji do planu. Próby obejmują zamówienia z możliwym do ustalenia wynikiem wysyłki. Przyszłe anulowanie jest na etapie potwierdzenia jeszcze nieznane. Dane o doręczeniu i koszcie interwencji pozostają poza pomiarem.</li>
+<li><strong>Reprezentatywność.</strong> Zbiór pochodzi z jednego źródła historycznego. Udział zamówień z jedną pozycją wzrósł z 20,15% w walidacji progu do 70,81% w teście. Kwalifikowany okres uczący obejmował pięć rynków, a test obejmował Europę i Pacific Asia. Przeniesienie wyników na inne rynki, okresy lub przedsiębiorstwa wymaga oddzielnej oceny. <a href="../results/tables/validation_test_cohort_comparison.csv">Porównanie okresów</a> · <a href="../results/tables/test_error_segments.csv">Rynki w teście</a></li>
+<li><strong>Reguła operacyjna.</strong> 30% to założenie dydaktyczne. Udział alertów przy stałym progu może się zmieniać z rozkładem zamówień. W projekcie oceniono ranking i decyzje progowe, a wiarygodność liczbowych prawdopodobieństw wymagałaby oceny kalibracji.</li>
+<li><strong>Porównanie modeli.</strong> Przewaga lasu w AP nad regresją logistyczną jest mała i pochodzi z jednego testu czasowego. Brak formalnego testu istotności oraz porównania z prostą regułą opartą wyłącznie na planie ogranicza wnioski o dodatkowej wartości złożonych modeli.</li>
+</ul>
+<h3>Dalsze prace</h3>
+<ol>
+<li>Zachować w ERP datę i wersję pierwszego potwierdzonego planu. Zebrać informacje o stanie materiału i mocy magazynu w chwili decyzji, a jeżeli celem będzie doręczenie, pozyskać potwierdzony czas odbioru.</li>
+<li>Przeprowadzić pilotaż na nowym okresie. Uzgodnić przepustowość kolejki, sprawdzić liczbę wykryć i alarmów na 100 zamówień oraz porównać model z prostą regułą opartą na planie. Można osobno zwalidować politykę przeglądu określonej liczby najwyżej ocenionych zamówień na zmianę.</li>
+<li>W przyszłej wersji portfolio rozważyć relacyjny model danych i SQL, dashboard terminowości i KPI w Power BI, opis procesu AS-IS i TO-BE w BPMN, kontrolowaną kolejkę alertów oraz predykcję dla nowych danych.</li>
+</ol>
+<h2>Odtworzenie eksperymentu</h2>
+<p>Repozytorium zawiera cztery notebooki Jupyter z zapisanymi wynikami. Kolejność uruchamiania obejmuje EDA, przygotowanie danych, trening z walidacją i ocenę. Kod wykorzystuje Python, Pandas, NumPy, scikit-learn i Matplotlib. W treningu ustawiono ziarno 42 tam, gdzie model wykorzystuje losowość. Kontrola jakości obejmowała rozłączność zamówień, pochodzenie etykiety, zgodność wariantów, uzgodnienie metryk z macierzami pomyłek i kontrolę sum SHA-256 zamrożonych modeli oraz wyboru z walidacji. Środowisko testowe korzystało ze scikit-learn 1.9.1. <a href="../README.md">Instrukcja uruchomienia</a> · <a href="../data/README.md">Źródło danych i sumy kontrolne</a> · <a href="../notebooks/04_model_evaluation.ipynb">Notebook oceny końcowej</a></p>
+<h2>Bibliografia</h2>
+<ol>
+<li>Constante, F., Silva, F. i Pereira, A. (2019). <em>DataCo SMART SUPPLY CHAIN FOR BIG DATA ANALYSIS</em>, wersja 5. Mendeley Data. <a href="https://doi.org/10.17632/8gx2fvg2k6.5">DOI 10.17632/8gx2fvg2k6.5</a></li>
+<li>Filipowska, A. <em>Uczenie maszynowe</em> oraz <em>Uczenie nadzorowane. Jak je przeprowadzić? Proces budowy modelu krok po kroku</em>. Materiały wykładowe do przedmiotu Podstawy sztucznej inteligencji, Uniwersytet Ekonomiczny w Poznaniu. Dla metodyki oceny szczególnie istotne są slajdy 4–8, 13–21 i 46 drugiego wykładu.</li>
+<li>Uniwersytet Ekonomiczny w Poznaniu. <em>Raport z realizacji projektu. Przedmiot Podstawy sztucznej inteligencji</em>. Szablon zaliczeniowy Raport_z_projektu.pptx.</li>
+<li>Scikit-learn. <em>Metrics and scoring: quantifying the quality of predictions</em> oraz <em>average_precision_score</em>. <a href="https://scikit-learn.org/stable/modules/model_evaluation.html#classification-metrics">Miary klasyfikacji</a> · <a href="https://scikit-learn.org/stable/modules/generated/sklearn.metrics.average_precision_score.html">Average Precision</a></li>
+<li>Scikit-learn. <em>Supervised learning</em>, <em>GridSearchCV</em>, <em>Tuning the decision threshold for class prediction</em> i <em>Permutation feature importance</em>. <a href="https://scikit-learn.org/stable/supervised_learning.html">Modele</a> · <a href="https://scikit-learn.org/stable/modules/generated/sklearn.model_selection.GridSearchCV.html">GridSearchCV</a> · <a href="https://scikit-learn.org/stable/modules/classification_threshold.html">Dobór progu</a> · <a href="https://scikit-learn.org/stable/modules/permutation_importance.html">Ważność permutacyjna</a></li>
+<li>SAP Help Portal. <em>Availability Check in Sales and Distribution Processing</em> oraz <em>Outbound Delivery Creation</em>. <a href="https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/7b24a64d9d0941bda1afa753263d9e39/5c43b953495bb44ce10000000a174cb4.html?locale=en-US">Dostępność w SAP SD</a> · <a href="https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/c7894a248ca14f74aca67f97528e5ad7/c81fbf53f106b44ce10000000a174cb4.html">Dostawa wychodząca</a></li>
+</ol>
+</main></body></html>

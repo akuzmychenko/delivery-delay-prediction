@@ -1,0 +1,6 @@
+check,count
+item_rows_after_deduplication,118245
+exact_duplicate_rows,0
+repeated_order_item_ids,0
+unique_orders,39451
+distinct_product_status_values,1

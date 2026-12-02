@@ -1,0 +1,2 @@
+order_start_inclusive,first_order_at,last_order_at,last_observed_shipping_at,source_item_rows,duplicate_item_rows_removed,placed_orders,cancelled_orders,unobserved_shipments,eligible_orders,late_orders,late_rate
+2017-07-09T23:14:00,2017-07-09 23:14:00,2018-01-31 23:38:00,2018-02-06 22:14:00,22778,0,13151,568,0,12583,7228,0.5744258126043074

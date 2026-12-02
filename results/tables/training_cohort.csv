@@ -1,0 +1,7 @@
+cohort_check,orders
+orders_placed_in_training_period,39451
+cancelled_by_either_status,1715
+cancelled_by_both_statuses,829
+non_cancelled_missing_shipping_timestamp,0
+non_cancelled_shipped_after_training_cutoff,205
+eligible_training_orders,37531

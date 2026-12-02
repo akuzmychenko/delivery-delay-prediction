@@ -1,0 +1,13 @@
+{
+  "source_sha256": "fa6d022ed437155e1a2f0378710602848703c8a7f203f7ff5d77805bf8480aa6",
+  "validation_selection_sha256": "e260f91de9bd2edb0b67d34e17586ddb9434326f88499fc863882082b09ce8d4",
+  "trained_pipelines_sha256": "4190b61562485faccab2521c838b0eca23b0bc618d07d5e628e07fb28015d240",
+  "scikit_learn_version": "1.9.1",
+  "test_start_inclusive": "2017-07-09T23:14:00",
+  "selected_on_validation": "with_plan/decision_tree",
+  "number_of_evaluated_pipelines": 8,
+  "threshold_comparison": "score >= threshold",
+  "importance_period": "threshold_validation",
+  "permutation_repeats": 10,
+  "permutation_seed": 42
+}

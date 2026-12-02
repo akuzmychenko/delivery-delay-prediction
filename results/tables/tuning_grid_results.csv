@@ -1,0 +1,29 @@
+variant,model,parameters,mean_cv_ap,std_cv_ap,mean_cv_roc_auc,is_baseline,is_best
+with_plan,dummy,{},0.5745158050924932,0.0053416849381414,0.5,True,True
+with_plan,logistic_regression,"{""classifier__C"": 0.1}",0.8351988289705355,0.003503724727168216,0.7403689141420969,False,False
+with_plan,logistic_regression,"{""classifier__C"": 1.0}",0.8355169749707498,0.002512359903980403,0.741620499352648,True,True
+with_plan,logistic_regression,"{""classifier__C"": 10.0}",0.8353709620766242,0.002237725989685235,0.7413903595354537,False,False
+with_plan,decision_tree,"{""classifier__max_depth"": 3, ""classifier__min_samples_leaf"": 30}",0.7954463481372721,0.0025097350242057185,0.7409196410612631,False,False
+with_plan,decision_tree,"{""classifier__max_depth"": 3, ""classifier__min_samples_leaf"": 100}",0.7971365696641821,0.0011247426338495757,0.7409326450554847,False,False
+with_plan,decision_tree,"{""classifier__max_depth"": 6, ""classifier__min_samples_leaf"": 30}",0.8054989381980938,0.005971450359448691,0.7373174306223184,True,False
+with_plan,decision_tree,"{""classifier__max_depth"": 6, ""classifier__min_samples_leaf"": 100}",0.8110382774805132,0.0036512248532204173,0.7323758170874451,False,False
+with_plan,decision_tree,"{""classifier__max_depth"": 10, ""classifier__min_samples_leaf"": 30}",0.820840164958355,0.0029689619372466622,0.7367889873950583,False,False
+with_plan,decision_tree,"{""classifier__max_depth"": 10, ""classifier__min_samples_leaf"": 100}",0.8237485582952022,0.001291444892498368,0.7343425321971565,False,True
+with_plan,random_forest,"{""classifier__max_depth"": 6, ""classifier__min_samples_leaf"": 20}",0.8338969872232667,0.003663283016884525,0.7390138153135272,True,False
+with_plan,random_forest,"{""classifier__max_depth"": 6, ""classifier__min_samples_leaf"": 80}",0.8344356023136046,0.00403213432196309,0.7388816519425928,False,False
+with_plan,random_forest,"{""classifier__max_depth"": 12, ""classifier__min_samples_leaf"": 20}",0.8346468895739105,0.0029486029349239007,0.740285134170868,False,False
+with_plan,random_forest,"{""classifier__max_depth"": 12, ""classifier__min_samples_leaf"": 80}",0.8356420559273261,0.0026866938358221606,0.7417124069780849,False,True
+without_plan,dummy,{},0.5745158050924932,0.0053416849381414,0.5,True,True
+without_plan,logistic_regression,"{""classifier__C"": 0.1}",0.5789106447119989,0.005801565621333488,0.5026179973021805,False,False
+without_plan,logistic_regression,"{""classifier__C"": 1.0}",0.5792151450429276,0.00543631088380553,0.5030000460733911,True,False
+without_plan,logistic_regression,"{""classifier__C"": 10.0}",0.5793140344195054,0.005421369195416167,0.503191851468042,False,True
+without_plan,decision_tree,"{""classifier__max_depth"": 3, ""classifier__min_samples_leaf"": 30}",0.5725213992688165,0.003437440399096284,0.495674335554004,False,False
+without_plan,decision_tree,"{""classifier__max_depth"": 3, ""classifier__min_samples_leaf"": 100}",0.5738386661172239,0.005194000436961298,0.49834592707274517,False,False
+without_plan,decision_tree,"{""classifier__max_depth"": 6, ""classifier__min_samples_leaf"": 30}",0.5738112051077741,0.004016132637259513,0.4966902899837019,True,False
+without_plan,decision_tree,"{""classifier__max_depth"": 6, ""classifier__min_samples_leaf"": 100}",0.5751989815132876,0.006196579458361961,0.4998476021319805,False,False
+without_plan,decision_tree,"{""classifier__max_depth"": 10, ""classifier__min_samples_leaf"": 30}",0.5720497426640396,0.003446696415578224,0.49627339763146183,False,False
+without_plan,decision_tree,"{""classifier__max_depth"": 10, ""classifier__min_samples_leaf"": 100}",0.5758583285504615,0.0035969379291822183,0.5036428063412648,False,True
+without_plan,random_forest,"{""classifier__max_depth"": 6, ""classifier__min_samples_leaf"": 20}",0.5777005855519635,0.007396994381491966,0.5028926809704182,True,False
+without_plan,random_forest,"{""classifier__max_depth"": 6, ""classifier__min_samples_leaf"": 80}",0.5766111633770722,0.006784980536627615,0.4981312166632623,False,False
+without_plan,random_forest,"{""classifier__max_depth"": 12, ""classifier__min_samples_leaf"": 20}",0.5786783356164982,0.008517997228246107,0.5028105849302035,False,False
+without_plan,random_forest,"{""classifier__max_depth"": 12, ""classifier__min_samples_leaf"": 80}",0.5790471412164271,0.008402795658661144,0.5030095752867174,False,True

@@ -1,0 +1,99 @@
+{
+  "source_sha256": "fa6d022ed437155e1a2f0378710602848703c8a7f203f7ff5d77805bf8480aa6",
+  "validation_start_inclusive": "2016-11-21T10:14:00",
+  "test_start_inclusive": "2017-07-09T23:14:00",
+  "review_budget": 0.3,
+  "validation_max_alerts": 3720,
+  "threshold_comparison": "score >= threshold",
+  "selected": "with_plan/decision_tree",
+  "scikit_learn_version": "1.9.1",
+  "feature_variants": {
+    "with_plan": [
+      "item_count",
+      "total_quantity",
+      "category_count",
+      "market",
+      "order_region",
+      "order_month",
+      "order_weekday",
+      "basket_categories",
+      "planned_shipping_days"
+    ],
+    "without_plan": [
+      "item_count",
+      "total_quantity",
+      "category_count",
+      "market",
+      "order_region",
+      "order_month",
+      "order_weekday",
+      "basket_categories"
+    ]
+  },
+  "models": {
+    "with_plan/dummy": {
+      "variant": "with_plan",
+      "model": "dummy",
+      "threshold": 1.0000000000000002,
+      "parameters": {}
+    },
+    "with_plan/logistic_regression": {
+      "variant": "with_plan",
+      "model": "logistic_regression",
+      "threshold": 0.7879293683380165,
+      "parameters": {
+        "classifier__C": 1.0
+      }
+    },
+    "with_plan/decision_tree": {
+      "variant": "with_plan",
+      "model": "decision_tree",
+      "threshold": 0.7615384615384615,
+      "parameters": {
+        "classifier__max_depth": 10,
+        "classifier__min_samples_leaf": 100
+      }
+    },
+    "with_plan/random_forest": {
+      "variant": "with_plan",
+      "model": "random_forest",
+      "threshold": 0.7507791914643067,
+      "parameters": {
+        "classifier__max_depth": 12,
+        "classifier__min_samples_leaf": 80
+      }
+    },
+    "without_plan/dummy": {
+      "variant": "without_plan",
+      "model": "dummy",
+      "threshold": 1.0000000000000002,
+      "parameters": {}
+    },
+    "without_plan/logistic_regression": {
+      "variant": "without_plan",
+      "model": "logistic_regression",
+      "threshold": 0.5793326876018938,
+      "parameters": {
+        "classifier__C": 10.0
+      }
+    },
+    "without_plan/decision_tree": {
+      "variant": "without_plan",
+      "model": "decision_tree",
+      "threshold": 0.5892034233048058,
+      "parameters": {
+        "classifier__max_depth": 10,
+        "classifier__min_samples_leaf": 100
+      }
+    },
+    "without_plan/random_forest": {
+      "variant": "without_plan",
+      "model": "random_forest",
+      "threshold": 0.577667936833981,
+      "parameters": {
+        "classifier__max_depth": 12,
+        "classifier__min_samples_leaf": 80
+      }
+    }
+  }
+}

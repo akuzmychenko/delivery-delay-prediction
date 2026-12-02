@@ -1,0 +1,11 @@
+column_name,orders_with_conflicting_values
+order date (DateOrders),0
+shipping date (DateOrders),0
+Delivery Status,0
+Order Status,0
+Late_delivery_risk,0
+Days for shipment (scheduled),0
+Days for shipping (real),0
+Shipping Mode,0
+Market,0
+Order Region,0

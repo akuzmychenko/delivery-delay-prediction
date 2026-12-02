@@ -1,0 +1,54 @@
+﻿column_name,meaning_pl,decision_pl,output_fields,reason_pl
+Type,Rodzaj transakcji,wykluczona,,Brak udokumentowanego stanu płatności przy potwierdzeniu.
+Days for shipping (real),Rzeczywista liczba dni do wysyłki,audyt,,Sprawdza definicję etykiety. Wartość powstaje po predykcji.
+Days for shipment (scheduled),Planowana liczba dni do wysyłki,cecha z planem,planned_shipping_days,"Kandydat przy potwierdzeniu. DataCo nie zapisuje historii zmian planu, stąd wariant bez tej cechy."
+Benefit per order,Korzyść finansowa na zamówieniu,wykluczona,,Brak historycznego stanu miary i momentu jej wyliczenia.
+Sales per customer,Sprzedaż przypisana klientowi,wykluczona,,Agregat bez udokumentowanej daty naliczenia może zawierać późniejszą sprzedaż.
+Delivery Status,Status terminowości lub anulowania wysyłki,audyt,,Identyfikuje anulowania. Status jest znany po zdarzeniu i zdradza wynik.
+Late_delivery_risk,Wskaźnik przekroczenia czasu wysyłki,etykieta,is_late,Zmienna docelowa. Klasa 0 obejmuje kwalifikowane wysyłki w planie i przed planem.
+Category Id,Kod kategorii towaru,wykluczona,,Informację o kategorii zachowuje Category Name.
+Category Name,Nazwa kategorii towaru,cecha,"category_count, basket_categories",Opisuje skład zamówienia. Każdą kategorię liczymy raz w obrębie koszyka.
+Customer City,Miasto klienta,wykluczona,,Szczegółowa geografia klienta. Bazowy zestaw opisuje kierunek wysyłki.
+Customer Country,Kraj zakupu lub klienta,wykluczona,,Szerokie grupy celu wysyłki wystarczą do porównania bazowego.
+Customer Email,Adres e-mail klienta,wykluczona,,Dane kontaktowe bez zastosowania w modelu.
+Customer Fname,Imię klienta,wykluczona,,Dane osobowe bez zastosowania w modelu.
+Customer Id,Identyfikator klienta,wykluczona,,Klucz umożliwia zapamiętywanie klientów i zbędne ich powiązanie.
+Customer Lname,Nazwisko klienta,wykluczona,,Dane osobowe bez zastosowania w modelu.
+Customer Password,Maskowany klucz klienta,wykluczona,,Pole uwierzytelniające nie ma zastosowania w modelu.
+Customer Segment,Segment klienta,wykluczona,,Projekt bazowy skupia się na zamówieniu. Brakuje historii przypisania segmentu.
+Customer State,Region klienta lub punktu zakupu,wykluczona,,Model wykorzystuje region docelowy zamówienia.
+Customer Street,Ulica klienta lub punktu zakupu,wykluczona,,Szczegółowe pole adresowe bez zastosowania w modelu.
+Customer Zipcode,Kod pocztowy klienta,wykluczona,,Szczegółowy atrybut adresowy. Wystarczą zagregowane dane o celu wysyłki.
+Department Id,Kod działu sklepu,wykluczona,,Identyfikator zależny od organizacji źródłowej.
+Department Name,Nazwa działu sklepu,wykluczona,,W podstawowym modelu asortyment opisują kategorie koszyka.
+Latitude,Szerokość geograficzna punktu sklepu,wykluczona,,Nie jest potwierdzoną lokalizacją realizacji lub trasą przesyłki.
+Longitude,Długość geograficzna punktu sklepu,wykluczona,,Nie jest potwierdzoną lokalizacją realizacji lub trasą przesyłki.
+Market,Rynek docelowy zamówienia,cecha,market,Szeroka geografia kierunku znana z zamówienia.
+Order City,Miasto docelowe,wykluczona,,Duża szczegółowość i wiele poziomów. Bazowy zestaw używa regionu i rynku.
+Order Country,Kraj docelowy,wykluczona,,"Bazowy zestaw używa regionu i rynku, aby ograniczyć złożoność."
+Order Customer Id,Klucz klienta powiązany z zamówieniem,wykluczona,,Identyfikator klienta zbędny do agregacji według zamówienia.
+order date (DateOrders),Data i godzina złożenia zamówienia,cecha i metadane,"order_at, order_month, order_weekday",Surowy czas służy do podziału. Do modelu trafiają tylko miesiąc i dzień tygodnia.
+Order Id,Identyfikator zamówienia,klucz,order_id,Łączy pozycje i pozwala sprawdzić rozłączność okresów.
+Order Item Cardprod Id,Kod produktu przypisany pozycji,wykluczona,,Kod techniczny i wiele poziomów. Asortyment opisują kategorie.
+Order Item Discount,Kwota rabatu pozycji,wykluczona,,Brak zapisu pierwotnej wartości przy potwierdzeniu zamówienia.
+Order Item Discount Rate,Procent rabatu pozycji,wykluczona,,Brak zapisu pierwotnej wartości przy potwierdzeniu zamówienia.
+Order Item Id,Identyfikator pozycji zamówienia,klucz,item_count,Weryfikuje unikalność pozycji. Do modelu trafia wyłącznie ich liczba.
+Order Item Product Price,Cena jednostkowa przed rabatem,wykluczona,,Brak udokumentowanego momentu obowiązywania ceny w eksporcie.
+Order Item Profit Ratio,Wskaźnik zysku pozycji,wykluczona,,"Brak potwierdzenia, że ostateczne koszty były znane przy potwierdzaniu."
+Order Item Quantity,Ilość sztuk w pozycji,cecha,total_quantity,Ilości są częścią zamówienia. Sumujemy wielkość koszyka.
+Sales,Wartość sprzedaży,wykluczona,,Brak stanu historycznego i zakresu korekt po potwierdzeniu.
+Order Item Total,Kwota przypisana pozycji zamówienia,wykluczona,,Pole finansowe bez udokumentowanej wersji z chwili predykcji.
+Order Profit Per Order,Zysk przypisany zamówieniu,wykluczona,,"Zależy od kosztów, których stan przy potwierdzeniu nie jest znany."
+Order Region,Region docelowy zamówienia,cecha,order_region,Agregowana geografia kierunku. Wymaga jedynie normalizacji odstępów.
+Order State,Stan lub jednostka administracyjna celu,wykluczona,,Bazowy zestaw opisuje cel na poziomie rynku i regionu.
+Order Status,Status procesu obsługi zamówienia,audyt,,Dodatkowe wskazanie anulowania. Brak wersji statusu z chwili potwierdzenia.
+Order Zipcode,Kod pocztowy celu według nagłówka,wykluczona,,"Szczegółowy adres, liczne braki i brak osobnego wpisu w słowniku."
+Product Card Id,Kod karty produktu,wykluczona,,Identyfikator o wielu poziomach. Model korzysta z kategorii.
+Product Category Id,Kod kategorii na karcie produktu,wykluczona,,Dodatkowy kod do informacji reprezentowanej przez nazwę kategorii.
+Product Description,Opis produktu,wykluczona,,W okresie uczącym pole jest całkowicie puste.
+Product Image,Adres URL obrazu produktu,wykluczona,,Niepotrzebny adres zewnętrzny. Projekt korzysta z danych tabelarycznych.
+Product Name,Nazwa produktu,wykluczona,,Drobna szczegółowość i wiele poziomów. Kategorię łatwiej interpretować.
+Product Price,Cena na karcie produktu,wykluczona,,Brak historii ceny dostępnej przy potwierdzaniu zamówienia.
+Product Status,Flaga dostępności produktu,wykluczona,,Brak stanu na moment predykcji. W okresie uczącym zaobserwowano jedną wartość.
+shipping date (DateOrders),Faktyczna data i godzina wysyłki,metadane i audyt,label_available_at,Ustala moment poznania etykiety i dostępne etykiety w danym oknie walidacji.
+Shipping Mode,Tryb wysyłki,audyt,,W EDA powielał planowane dni. Wariant bez planu wyklucza również ten tryb.
