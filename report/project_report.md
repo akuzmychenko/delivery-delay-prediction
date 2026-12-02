@@ -106,6 +106,12 @@ Modele uczące się połączono z `Pipeline` i `ColumnTransformer`. Braki liczb 
 
 Ranking z planem wyraźnie poprawił się względem stałego wyniku. Las i regresja uzyskały z planem niemal taką samą średnią AP. Bez planu wszystkie wyniki były blisko punktu odniesienia. [Wyniki konfiguracji startowych i dostrojonych](../results/tables/model_cv_comparison.csv)
 
+### Dodatkowy punkt odniesienia na walidacji progu
+
+Po ocenie głównej sprawdzono, ile daje sama znajomość planu. Każdemu zamówieniu walidacyjnemu przypisano historyczny odsetek opóźnień z grupy o tej samej liczbie planowanych dni w treningu. Na 12 402 zamówieniach reguła uzyskała **AP 0,7811 i ROC-AUC 0,7409**. Drzewo z planem w tym samym okresie uzyskało **AP 0,8251 i ROC-AUC 0,7438**. Przewaga drzewa zależy od miary. Wiele zamówień ma identyczną ocenę według reguły i tworzy w rankingu wspólną grupę. Kontrola miała charakter opisowy. Użyto wyłącznie danych rozwojowych i zachowano wybór modelu, progi oraz wyniki testu.
+
+Regułę można odtworzyć po uruchomieniu notebooka 02. W pliku `train_with_plan.csv` należy policzyć średnią `is_late` według `planned_shipping_days`, a następnie przypisać tę średnią do odpowiadających grup w `threshold_validation_with_plan.csv`. Oba pliki powstają w `data/processed/`. [Metryki drzewa w walidacji](../results/tables/threshold_validation_metrics.csv)
+
 ### Odłożony test przy zamrożonych progach
 
 | Wariant | Model | Próg | Accuracy | Precision | Recall | F1 | ROC-AUC | AP | Alerty |
@@ -148,7 +154,7 @@ W procesie **Order-to-Cash** sprzedaż rejestruje zamówienie w **SAP SD**. Przy
 - **Zakres etykiety i populacji.** Wynik dotyczy wysyłki w relacji do planu. Próby obejmują zamówienia z możliwym do ustalenia wynikiem wysyłki. Przyszłe anulowanie jest na etapie potwierdzenia jeszcze nieznane. Dane o doręczeniu i koszcie interwencji pozostają poza pomiarem.
 - **Reprezentatywność.** Zbiór pochodzi z jednego źródła historycznego. Udział zamówień z jedną pozycją wzrósł z 20,15% w walidacji progu do 70,81% w teście. Kwalifikowany okres uczący obejmował pięć rynków, a test obejmował Europę i Pacific Asia. Przeniesienie wyników na inne rynki, okresy lub przedsiębiorstwa wymaga oddzielnej oceny. [Porównanie okresów](../results/tables/validation_test_cohort_comparison.csv) · [Rynki w teście](../results/tables/test_error_segments.csv)
 - **Reguła operacyjna.** 30% to założenie dydaktyczne. Udział alertów przy stałym progu może się zmieniać z rozkładem zamówień. W projekcie oceniono ranking i decyzje progowe, a wiarygodność liczbowych prawdopodobieństw wymagałaby oceny kalibracji.
-- **Porównanie modeli.** Przewaga lasu w AP nad regresją logistyczną jest mała i pochodzi z jednego testu czasowego. Brak formalnego testu istotności oraz porównania z prostą regułą opartą wyłącznie na planie ogranicza wnioski o dodatkowej wartości złożonych modeli.
+- **Porównanie modeli.** Przewaga lasu w AP nad regresją logistyczną jest mała i pochodzi z jednego testu czasowego. Porównanie z prostą regułą opartą na planie dotyczy walidacji. Powtórzenie go w nowym okresie oraz formalna ocena niepewności pomogłyby stwierdzić, czy przewaga jest stabilna.
 
 ### Dalsze prace
 

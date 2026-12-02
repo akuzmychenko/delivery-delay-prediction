@@ -36,18 +36,18 @@ The [Polish academic report](report/project_report.md) follows the course templa
 ## Run locally
 
 1. Download the two original DataCo v5 CSV files and place them in the locations listed in [Data setup](data/README.md).
-2. From the project root, use Python 3.11 or later to create a virtual environment and start JupyterLab.
+2. From the project root, use 64-bit Python 3.13 to create a virtual environment and start JupyterLab. `requirements.txt` lists the versions of the direct dependencies used to reproduce the experiment.
 
    ```powershell
-   python -m venv .venv
+   py -3.13 -m venv .venv
    .\.venv\Scripts\python.exe -m pip install -r requirements.txt
    .\.venv\Scripts\python.exe -m jupyterlab
    ```
 
-   On macOS or Linux, replace `.\.venv\Scripts\python.exe` with `./.venv/bin/python`.
+   On macOS or Linux, use `python3.13 -m venv .venv` and replace `.\.venv\Scripts\python.exe` with `./.venv/bin/python`.
 3. Run notebooks 01 through 04 in order to reproduce the project. Notebook 01 rebuilds the split configuration and EDA. Notebook 02 writes the development datasets. Notebook 03 writes the validation results and fitted pipelines. Notebook 04 applies those fitted pipelines and thresholds to the test period. The notebooks include saved outputs for offline review.
 
-The notebook was verified on Windows with Python 3.13, pandas 2.3.3, NumPy 2.5.5 and Matplotlib 3.11.2.
+The recorded environment was Windows with Python 3.13.17. HTML previews in the submission archive show the saved results without installing Python or downloading the source data.
 
 The raw files contain customer fields and are kept locally in `data/raw/`. Published outputs are aggregate summaries. The data source is credited in [Data setup](data/README.md).
 
