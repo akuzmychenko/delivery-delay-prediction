@@ -30,8 +30,8 @@ The [Polish academic report](report/project_report.md) follows the course templa
 
 ## Course submission
 
-- [Polish presentation (PDF)](submission/delivery-delay-prediction.pdf)
-- [Code and offline materials (ZIP)](submission/delivery-delay-prediction-code.zip). Extract the archive and open `START_TUTAJ.html` to browse the report and the four executed notebooks.
+- [Download the Polish presentation (PDF)](https://github.com/akuzmychenko/delivery-delay-prediction/raw/refs/heads/main/submission/delivery-delay-prediction.pdf)
+- [Download the code and offline materials (ZIP)](https://github.com/akuzmychenko/delivery-delay-prediction/raw/refs/heads/main/submission/delivery-delay-prediction-code.zip). Extract the archive and open `START_TUTAJ.html` to browse the report and the four executed notebooks.
 
 ## Run locally
 

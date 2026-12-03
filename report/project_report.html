@@ -6,9 +6,12 @@ main {max-width:1060px; margin:3rem auto; background:#fff; padding:3rem clamp(1.
 h1 {font-size:clamp(2rem,4vw,3rem); line-height:1.13; letter-spacing:-.03em; text-wrap:balance; margin:.2em 0 .65em;}
 h2 {font-size:1.65rem; line-height:1.2; margin-top:1.8em; padding-bottom:.3em; border-bottom:2px solid var(--rule);}
 h3 {font-size:1.2rem; margin-top:1.6em;}
-header {margin-bottom:2rem; border-top:.35rem solid var(--green); padding-top:1rem;}
-header a {font-size:.92em;}
+header {margin-bottom:2rem; border-top:.35rem solid var(--green); padding-top:.85rem;}
+header nav {display:flex; flex-wrap:wrap; gap:.3rem 1.4rem;}
+header a, footer a {display:inline-flex; align-items:center; min-height:2.75rem; font-size:.92em;}
+footer {margin-top:2rem; border-top:1px solid var(--rule); padding-top:.7rem;}
 a {color:var(--green); text-underline-offset:.18em; overflow-wrap:anywhere;}
+a:focus-visible {outline:2px solid var(--green); outline-offset:3px;}
 table {width:100%; border-collapse:collapse; margin:1.2em 0; font-size:.92rem; font-variant-numeric:tabular-nums;}
 th, td {padding:.6em .6em; text-align:left; border-bottom:1px solid var(--rule);}
 th {color:white; background:var(--ink);}
@@ -19,15 +22,15 @@ code {font-size:.89em; background:#e9f1f3; padding:.15em .22em; overflow-wrap:an
 .table-scroll {overflow-x:auto;}
 @media (max-width:780px) {main {margin:0;}}
 @media print {body, main {background:white;} main {margin:0; padding:0;} h2, h3 {break-after:avoid;} tr {break-inside:avoid;}}
-</style></head><body><main><header><a href="project_report.md">Wersja Markdown</a></header><h1>Predykcja opóźnień dostaw z wykorzystaniem metod uczenia maszynowego w zarządzaniu łańcuchem dostaw</h1>
+</style></head><body><main><header><nav aria-label="Materiały projektu"><a href="../README.md">Strona projektu</a><a href="project_report.md">Wersja Markdown</a></nav></header><h1>Predykcja opóźnień dostaw z wykorzystaniem metod uczenia maszynowego w zarządzaniu łańcuchem dostaw</h1>
 <p><strong>Zakres empiryczny</strong> — predykcja opóźnionej wysyłki na podstawie danych DataCo<br />
 <strong>Tytuł angielski</strong> — Delivery Delay Prediction – Machine Learning for Supply Chain &amp; ERP Analytics<br />
 <strong>Przedmiot</strong> — Podstawy sztucznej inteligencji, Uniwersytet Ekonomiczny w Poznaniu</p>
 <h2>Autorzy projektu</h2>
-<p><strong>Andrii Kuzmychenko · projekt indywidualny</strong> — określenie tematu, źródła danych, wymagań i zakresu analizy oraz decyzje o przejściu między etapami projektu. W przygotowaniu notebooków, uruchomieniu eksperymentów, weryfikacji wyników i redakcji raportu wykorzystano pomoc Codex.</p>
+<p><strong>Andrii Kuzmychenko</strong><br>Projekt indywidualny</p>
 <h2>Opis problemu</h2>
-<p>Pracownik logistyki może zweryfikować tylko część zamówień przed rozpoczęciem realizacji. Spóźniona reakcja zmniejsza czas na sprawdzenie dostępności towaru, zmianę planu wysyłki lub uzgodnienie terminu z klientem. Zbyt duża liczba alertów zwiększa nakład pracy. Celem jest uporządkowanie zamówień według ryzyka przekroczenia planowanego czasu wysyłki i wskazanie tych, które warto sprawdzić w pierwszej kolejności.</p>
-<p>Projekt traktuje to zadanie jako <strong>nadzorowaną klasyfikację binarną</strong>. Jednostką predykcji jest zamówienie. Przy potwierdzeniu można wykorzystać informacje o pozycjach, ilości, kierunku i pierwotnym planie wysyłki, o ile stan tych informacji da się odtworzyć z chwili predykcji. W DataCo czas złożenia zamówienia stanowi przybliżenie chwili potwierdzenia. Wynikiem jest ocena ryzyka i decyzja o alercie przy ustalonym progu.</p>
+<p>Pracownik logistyki może sprawdzić tylko część zamówień. Projekt sprawdza, czy model może wskazać, które zamówienia warto zweryfikować w pierwszej kolejności. Jeśli wysyłkę zaplanowano na środę, a paczka opuściła magazyn w czwartek, zamówienie liczy się jako opóźnione. Dane opisują termin wysyłki z magazynu. Termin odbioru przez klienta pozostaje nieznany.</p>
+<p>Modele uczą się na starszych zamówieniach, dla których znamy wynik wysyłki. Następnie oceniamy je na późniejszych zamówieniach i sprawdzamy, ile opóźnień znalazłoby się w kolejce do weryfikacji. W eksperymencie przyjęto limit 30 sprawdzeń na 100 zamówień. Technicznie jest to <strong>klasyfikacja binarna na poziomie zamówienia</strong>. W DataCo czas złożenia zamówienia przybliża chwilę jego potwierdzenia.</p>
 <p><strong>Pytanie badawcze.</strong> Czy na podstawie informacji dostępnych przed rozpoczęciem realizacji zamówienia można wskazać ryzyko wysyłki po planowanym terminie z jakością użyteczną przy ograniczonej przepustowości zespołu?</p>
 <p>Pytania szczegółowe:</p>
 <ol>
@@ -378,10 +381,9 @@ code {font-size:.89em; background:#e9f1f3; padding:.15em .22em; overflow-wrap:an
 <h2>Bibliografia</h2>
 <ol>
 <li>Constante, F., Silva, F. i Pereira, A. (2019). <em>DataCo SMART SUPPLY CHAIN FOR BIG DATA ANALYSIS</em>, wersja 5. Mendeley Data. <a href="https://doi.org/10.17632/8gx2fvg2k6.5">DOI 10.17632/8gx2fvg2k6.5</a></li>
-<li>Filipowska, A. <em>Uczenie maszynowe</em> oraz <em>Uczenie nadzorowane. Jak je przeprowadzić? Proces budowy modelu krok po kroku</em>. Materiały wykładowe do przedmiotu Podstawy sztucznej inteligencji, Uniwersytet Ekonomiczny w Poznaniu. Dla metodyki oceny szczególnie istotne są slajdy 4–8, 13–21 i 46 drugiego wykładu.</li>
 <li>Uniwersytet Ekonomiczny w Poznaniu. <em>Raport z realizacji projektu. Przedmiot Podstawy sztucznej inteligencji</em>. Szablon zaliczeniowy Raport_z_projektu.pptx.</li>
 <li>Scikit-learn. <em>Metrics and scoring: quantifying the quality of predictions</em> oraz <em>average_precision_score</em>. <a href="https://scikit-learn.org/stable/modules/model_evaluation.html#classification-metrics">Miary klasyfikacji</a> · <a href="https://scikit-learn.org/stable/modules/generated/sklearn.metrics.average_precision_score.html">Average Precision</a></li>
 <li>Scikit-learn. <em>Supervised learning</em>, <em>GridSearchCV</em>, <em>Tuning the decision threshold for class prediction</em> i <em>Permutation feature importance</em>. <a href="https://scikit-learn.org/stable/supervised_learning.html">Modele</a> · <a href="https://scikit-learn.org/stable/modules/generated/sklearn.model_selection.GridSearchCV.html">GridSearchCV</a> · <a href="https://scikit-learn.org/stable/modules/classification_threshold.html">Dobór progu</a> · <a href="https://scikit-learn.org/stable/modules/permutation_importance.html">Ważność permutacyjna</a></li>
 <li>SAP Help Portal. <em>Availability Check in Sales and Distribution Processing</em> oraz <em>Outbound Delivery Creation</em>. <a href="https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/7b24a64d9d0941bda1afa753263d9e39/5c43b953495bb44ce10000000a174cb4.html?locale=en-US">Dostępność w SAP SD</a> · <a href="https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/c7894a248ca14f74aca67f97528e5ad7/c81fbf53f106b44ce10000000a174cb4.html">Dostawa wychodząca</a></li>
 </ol>
-</main></body></html>
+<footer><a href="../README.md">Strona projektu</a></footer></main></body></html>

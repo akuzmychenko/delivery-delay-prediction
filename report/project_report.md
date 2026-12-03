@@ -6,13 +6,15 @@
 
 ## Autorzy projektu
 
-**Andrii Kuzmychenko · projekt indywidualny** — określenie tematu, źródła danych, wymagań i zakresu analizy oraz decyzje o przejściu między etapami projektu. W przygotowaniu notebooków, uruchomieniu eksperymentów, weryfikacji wyników i redakcji raportu wykorzystano pomoc Codex.
+**Andrii Kuzmychenko**
+
+Projekt indywidualny
 
 ## Opis problemu
 
-Pracownik logistyki może zweryfikować tylko część zamówień przed rozpoczęciem realizacji. Spóźniona reakcja zmniejsza czas na sprawdzenie dostępności towaru, zmianę planu wysyłki lub uzgodnienie terminu z klientem. Zbyt duża liczba alertów zwiększa nakład pracy. Celem jest uporządkowanie zamówień według ryzyka przekroczenia planowanego czasu wysyłki i wskazanie tych, które warto sprawdzić w pierwszej kolejności.
+Pracownik logistyki może sprawdzić tylko część zamówień. Projekt sprawdza, czy model może wskazać, które zamówienia warto zweryfikować w pierwszej kolejności. Jeśli wysyłkę zaplanowano na środę, a paczka opuściła magazyn w czwartek, zamówienie liczy się jako opóźnione. Dane opisują termin wysyłki z magazynu. Termin odbioru przez klienta pozostaje nieznany.
 
-Projekt traktuje to zadanie jako **nadzorowaną klasyfikację binarną**. Jednostką predykcji jest zamówienie. Przy potwierdzeniu można wykorzystać informacje o pozycjach, ilości, kierunku i pierwotnym planie wysyłki, o ile stan tych informacji da się odtworzyć z chwili predykcji. W DataCo czas złożenia zamówienia stanowi przybliżenie chwili potwierdzenia. Wynikiem jest ocena ryzyka i decyzja o alercie przy ustalonym progu.
+Modele uczą się na starszych zamówieniach, dla których znamy wynik wysyłki. Następnie oceniamy je na późniejszych zamówieniach i sprawdzamy, ile opóźnień znalazłoby się w kolejce do weryfikacji. W eksperymencie przyjęto limit 30 sprawdzeń na 100 zamówień. Technicznie jest to **klasyfikacja binarna na poziomie zamówienia**. W DataCo czas złożenia zamówienia przybliża chwilę jego potwierdzenia.
 
 **Pytanie badawcze.** Czy na podstawie informacji dostępnych przed rozpoczęciem realizacji zamówienia można wskazać ryzyko wysyłki po planowanym terminie z jakością użyteczną przy ograniczonej przepustowości zespołu?
 
@@ -169,8 +171,7 @@ Repozytorium zawiera cztery notebooki Jupyter z zapisanymi wynikami. Kolejność
 ## Bibliografia
 
 1. Constante, F., Silva, F. i Pereira, A. (2019). *DataCo SMART SUPPLY CHAIN FOR BIG DATA ANALYSIS*, wersja 5. Mendeley Data. [DOI 10.17632/8gx2fvg2k6.5](https://doi.org/10.17632/8gx2fvg2k6.5)
-2. Filipowska, A. *Uczenie maszynowe* oraz *Uczenie nadzorowane. Jak je przeprowadzić? Proces budowy modelu krok po kroku*. Materiały wykładowe do przedmiotu Podstawy sztucznej inteligencji, Uniwersytet Ekonomiczny w Poznaniu. Dla metodyki oceny szczególnie istotne są slajdy 4–8, 13–21 i 46 drugiego wykładu.
-3. Uniwersytet Ekonomiczny w Poznaniu. *Raport z realizacji projektu. Przedmiot Podstawy sztucznej inteligencji*. Szablon zaliczeniowy Raport_z_projektu.pptx.
-4. Scikit-learn. *Metrics and scoring: quantifying the quality of predictions* oraz *average_precision_score*. [Miary klasyfikacji](https://scikit-learn.org/stable/modules/model_evaluation.html#classification-metrics) · [Average Precision](https://scikit-learn.org/stable/modules/generated/sklearn.metrics.average_precision_score.html)
-5. Scikit-learn. *Supervised learning*, *GridSearchCV*, *Tuning the decision threshold for class prediction* i *Permutation feature importance*. [Modele](https://scikit-learn.org/stable/supervised_learning.html) · [GridSearchCV](https://scikit-learn.org/stable/modules/generated/sklearn.model_selection.GridSearchCV.html) · [Dobór progu](https://scikit-learn.org/stable/modules/classification_threshold.html) · [Ważność permutacyjna](https://scikit-learn.org/stable/modules/permutation_importance.html)
-6. SAP Help Portal. *Availability Check in Sales and Distribution Processing* oraz *Outbound Delivery Creation*. [Dostępność w SAP SD](https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/7b24a64d9d0941bda1afa753263d9e39/5c43b953495bb44ce10000000a174cb4.html?locale=en-US) · [Dostawa wychodząca](https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/c7894a248ca14f74aca67f97528e5ad7/c81fbf53f106b44ce10000000a174cb4.html)
+2. Uniwersytet Ekonomiczny w Poznaniu. *Raport z realizacji projektu. Przedmiot Podstawy sztucznej inteligencji*. Szablon zaliczeniowy Raport_z_projektu.pptx.
+3. Scikit-learn. *Metrics and scoring: quantifying the quality of predictions* oraz *average_precision_score*. [Miary klasyfikacji](https://scikit-learn.org/stable/modules/model_evaluation.html#classification-metrics) · [Average Precision](https://scikit-learn.org/stable/modules/generated/sklearn.metrics.average_precision_score.html)
+4. Scikit-learn. *Supervised learning*, *GridSearchCV*, *Tuning the decision threshold for class prediction* i *Permutation feature importance*. [Modele](https://scikit-learn.org/stable/supervised_learning.html) · [GridSearchCV](https://scikit-learn.org/stable/modules/generated/sklearn.model_selection.GridSearchCV.html) · [Dobór progu](https://scikit-learn.org/stable/modules/classification_threshold.html) · [Ważność permutacyjna](https://scikit-learn.org/stable/modules/permutation_importance.html)
+5. SAP Help Portal. *Availability Check in Sales and Distribution Processing* oraz *Outbound Delivery Creation*. [Dostępność w SAP SD](https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/7b24a64d9d0941bda1afa753263d9e39/5c43b953495bb44ce10000000a174cb4.html?locale=en-US) · [Dostawa wychodząca](https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/c7894a248ca14f74aca67f97528e5ad7/c81fbf53f106b44ce10000000a174cb4.html)
